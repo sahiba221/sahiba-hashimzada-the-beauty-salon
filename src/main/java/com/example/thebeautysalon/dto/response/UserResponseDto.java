@@ -18,5 +18,6 @@ public class UserResponseDto {
     private String phoneNumber;
     private EnumRole enumRole;
     private BigDecimal bonusBalance;
+    private Boolean isActive;
 
 }

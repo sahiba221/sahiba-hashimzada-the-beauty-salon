@@ -31,6 +31,7 @@ public class UserEntity {
     private EnumRole enumRole;
     @Column( nullable = false)
     private BigDecimal bonusBalance;
+    private Boolean isActive;
 //    Default  FetchType.Lazy
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL)
     List<BookingEntity> bookings = new ArrayList<>();
