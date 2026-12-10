@@ -28,7 +28,7 @@ public class UserService {
     }
 
     public UserResponseDto findById(Long id){
-        UserEntity user = userRepository.findById(id).orElseThrow(()-> new ResourceNotFoundException(""));
+        UserEntity user = userRepository.findById(id).orElseThrow(()-> new ResourceNotFoundException("User not found with id: " + id));
         return userMapper.toUserResponseDto(user);
     }
 
@@ -36,7 +36,7 @@ public class UserService {
         UserEntity newUser = userMapper.toUserEntity(userRequestDto);
         if(userRepository.existsByEmail(userRequestDto.getEmail())||
                 userRepository.existsByPhoneNumber(userRequestDto.getPhoneNumber())){
-            throw new BadRequestException("");
+            throw new BadRequestException("User with this email or phone number already exists");
         }
 //        newUser.setFullName(userRequestDto.getFullName());
 //        newUser.setEmail(userRequestDto.getEmail());
@@ -45,19 +45,20 @@ public class UserService {
 
         newUser.setEnumRole(EnumRole.ROLE_CLIENT);
         newUser.setBonusBalance(BigDecimal.ZERO);
+        newUser.setIsActive(true);
         UserEntity savedUser = userRepository.save(newUser);
         return userMapper.toUserResponseDto(savedUser);
     }
 
     public UserResponseDto updateById(Long id, UserRequestDto userRequestDto){
-        UserEntity user = userRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException(""));
+        UserEntity user = userRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + id));
 
         if(userRepository.existsByEmail(userRequestDto.getEmail()) && !user.getEmail().equalsIgnoreCase(userRequestDto.getEmail())){
-            throw new AlreadyExistsException("");
+            throw new AlreadyExistsException("Email already exists");
         }
 
-        if(userRepository.existsByPhoneNumber(userRequestDto.getPhoneNumber()) && user.getPhoneNumber().equalsIgnoreCase(userRequestDto.getPhoneNumber())){
-            throw new AlreadyExistsException("");
+        if(userRepository.existsByPhoneNumber(userRequestDto.getPhoneNumber()) && !user.getPhoneNumber().equalsIgnoreCase(userRequestDto.getPhoneNumber())){
+            throw new AlreadyExistsException("Phone number already exists");
         }
 
         user.setPhoneNumber(userRequestDto.getPhoneNumber());
@@ -69,19 +70,17 @@ public class UserService {
     }
 
 //    public void deleteById(Long id){
-//        UserEntity user = userRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException(""));
+//        UserEntity user = userRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + id));
 //        if(!user.getBookings().isEmpty() || !user.getReviews().isEmpty()){
-//            throw new BadRequestException("");
+//            throw new BadRequestException("Cannot delete user with existing bookings or reviews");
 //        }
 //        userRepository.deleteById(id);
 //    }
 
     public void deactivateUser(Long id){
-        UserEntity user = userRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException(""));
+        UserEntity user = userRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + id));
         user.setIsActive(false);
         userRepository.save(user);
     }
-
-
 
 }

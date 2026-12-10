@@ -29,12 +29,15 @@ public class MasterEntity {
     @JoinColumn(name = "category_id", nullable = false)
     private CategoryEntity category;
 //    Default fetchType.Lazy
+    @Builder.Default
     @OneToMany(mappedBy = "master", cascade = CascadeType.ALL)
-    List<WorkScheduleEntity> workScheduleEntities = new ArrayList<>();
+    private List<WorkScheduleEntity> workScheduleEntities = new ArrayList<>();
     //    Default fetchType.Lazy
+    @Builder.Default
     @OneToMany(mappedBy = "master", cascade = CascadeType.ALL)
-    List<BookingEntity> bookings = new ArrayList<>();
+    private List<BookingEntity> bookings = new ArrayList<>();
     //    Default fetchType.Lazy
+    @Builder.Default
     @OneToMany(mappedBy = "master")
-    List<ReviewEntity> reviews = new ArrayList<>();
+    private List<ReviewEntity> reviews = new ArrayList<>();
 }

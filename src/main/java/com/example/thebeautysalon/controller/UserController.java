@@ -1,11 +1,13 @@
 package com.example.thebeautysalon.controller;
 
 import com.example.thebeautysalon.dto.request.UserRequestDto;
+import com.example.thebeautysalon.dto.response.ApiResponse;
 import com.example.thebeautysalon.dto.response.UserResponseDto;
 import com.example.thebeautysalon.service.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -14,34 +16,38 @@ import java.util.List;
 @RequiredArgsConstructor
 @RequestMapping("/api/users")
 public class UserController {
+
     private final UserService userService;
 
-
     @GetMapping
-    public List<UserResponseDto> findAllUsers(){
-        return userService.findAllUsers();
+    public ResponseEntity<ApiResponse<List<UserResponseDto>>> findAllUsers() {
+        List<UserResponseDto> response = userService.findAllUsers();
+        return ResponseEntity.ok(ApiResponse.success(response, "Users fetched successfully"));
     }
 
     @GetMapping("/{id}")
-    public UserResponseDto findById(@PathVariable Long id){
-        return userService.findById(id);
+    public ResponseEntity<ApiResponse<UserResponseDto>> findById(@PathVariable Long id) {
+        UserResponseDto response = userService.findById(id);
+        return ResponseEntity.ok(ApiResponse.success(response, "User fetched successfully"));
     }
 
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public UserResponseDto create(@Valid @RequestBody UserRequestDto userRequestDto) {
-        return userService.create(userRequestDto);
+    public ResponseEntity<ApiResponse<UserResponseDto>> create(@Valid @RequestBody UserRequestDto userRequestDto) {
+        UserResponseDto response = userService.create(userRequestDto);
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponse.success(response, "User created successfully"));
     }
 
     @PutMapping("/{id}")
-    public UserResponseDto updateById(@PathVariable Long id,@Valid @RequestBody UserRequestDto userRequestDto) {
-        return userService.updateById(id, userRequestDto);
+    public ResponseEntity<ApiResponse<UserResponseDto>> updateById(@PathVariable Long id,
+                                                                   @Valid @RequestBody UserRequestDto userRequestDto) {
+        UserResponseDto response = userService.updateById(id, userRequestDto);
+        return ResponseEntity.ok(ApiResponse.success(response, "User updated successfully"));
     }
 
     @DeleteMapping("/{id}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deactivateUser(@PathVariable Long id){
+    public ResponseEntity<ApiResponse<Void>> deactivateUser(@PathVariable Long id) {
         userService.deactivateUser(id);
+        return ResponseEntity.ok(ApiResponse.success("User deactivated successfully"));
     }
-
-    }
+}

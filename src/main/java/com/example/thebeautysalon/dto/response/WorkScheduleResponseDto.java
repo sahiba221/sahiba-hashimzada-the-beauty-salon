@@ -11,7 +11,8 @@ import java.time.LocalTime;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class WorkScheduleResponseDto {
+public class
+WorkScheduleResponseDto {
     private Long id;
     private Long masterId;
     private DayOfWeek dayOfWeek;

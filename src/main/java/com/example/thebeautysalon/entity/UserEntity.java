@@ -31,12 +31,15 @@ public class UserEntity {
     private EnumRole enumRole;
     @Column( nullable = false)
     private BigDecimal bonusBalance;
-    private Boolean isActive;
+    @Builder.Default
+    private Boolean isActive = true;
 //    Default  FetchType.Lazy
+    @Builder.Default
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL)
-    List<BookingEntity> bookings = new ArrayList<>();
+    private List<BookingEntity> bookings = new ArrayList<>();
 //    Default fetchType.Lazy
+    @Builder.Default
     @OneToMany(mappedBy = "user")
-    List<ReviewEntity> reviews = new ArrayList<>();
+    private List<ReviewEntity> reviews = new ArrayList<>();
 
 }

@@ -20,9 +20,11 @@ public class CategoryEntity {
     private String name;
     private String description;
     //    Default fetchType.Lazy
+    @Builder.Default
     @OneToMany(mappedBy = "category", cascade = CascadeType.ALL)
-    List<BeautyServiceEntity> beautyServiceEntities = new ArrayList<>();
+    private List<BeautyServiceEntity> beautyServiceEntities = new ArrayList<>();
     //    Default fetchType.Lazy
+    @Builder.Default
     @OneToMany(mappedBy = "category", cascade = CascadeType.ALL)
-    List<MasterEntity> masters = new ArrayList<>();
+    private List<MasterEntity> masters = new ArrayList<>();
 }

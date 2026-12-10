@@ -27,8 +27,9 @@ public class BeautyServiceEntity {
     @JoinColumn(name = "category_id", nullable = false)
     private CategoryEntity category;
     //    Default fetchType.Lazy
+    @Builder.Default
     @OneToMany(mappedBy = "beautyService", cascade = CascadeType.ALL)
-    List<BookingEntity> bookings = new ArrayList<>();
+    private List<BookingEntity> bookings = new ArrayList<>();
     private Integer durationMinutes;
 
 }

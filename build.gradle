@@ -20,43 +20,27 @@ repositories {
 
 dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+
+    // Swagger / OpenAPI UI (Spring Boot 4 uyğun versiya)
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.1.1'
+
+    runtimeOnly 'org.postgresql:postgresql'
+
+    // Lombok
+    compileOnly 'org.projectlombok:lombok'
+    annotationProcessor 'org.projectlombok:lombok'
+
+    // MapStruct + Lombok əlaqəsi
+    implementation 'org.mapstruct:mapstruct:1.6.3'
+    annotationProcessor 'org.mapstruct:mapstruct-processor:1.6.3'
+    annotationProcessor 'org.projectlombok:lombok-mapstruct-binding:0.2.0'
+
+    // Unit Testlər
     testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-
-    dependencies {
-        // 1. Для создания контроллеров и REST API
-        implementation 'org.springframework.boot:spring-boot-starter-web'
-
-        // 2. Для работы с базой данных и таблицами (JPA / Hibernate)
-        implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
-
-        // 3. Для валидации (@NotBlank, @NotNull и возврата 400 Bad Request)
-        implementation 'org.springframework.boot:spring-boot-starter-validation'
-
-        // 4. Драйвер PostgreSQL
-        runtimeOnly 'org.postgresql:postgresql'
-
-        // 5. Lombok (для геттеров, сеттеров и логирования @Slf4j)
-        compileOnly 'org.projectlombok:lombok'
-        annotationProcessor 'org.projectlombok:lombok'
-
-        // Для Unit-тестов
-        testImplementation 'org.springframework.boot:spring-boot-starter-test'
-        testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-
-        // Lombok
-        compileOnly 'org.projectlombok:lombok'
-        annotationProcessor 'org.projectlombok:lombok'
-
-        // Логирование (SLF4J уже включен в spring-boot-starter, но если нужно явно):
-        implementation 'org.slf4j:slf4j-api'
-
-        implementation 'org.mapstruct:mapstruct:1.6.3'
-        annotationProcessor 'org.mapstruct:mapstruct-processor:1.6.3'
-
-        // Lombok və MapStruct-ın birlikdə problemsiz işləməsi üçün:
-        annotationProcessor 'org.projectlombok:lombok-mapstruct-binding:0.2.0'
-    }
 }
 
 tasks.named('test') {
