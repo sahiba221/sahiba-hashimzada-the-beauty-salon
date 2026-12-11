@@ -6,6 +6,7 @@ import com.example.thebeautysalon.entity.BookingEntity;
 import com.example.thebeautysalon.entity.MasterEntity;
 import com.example.thebeautysalon.entity.ReviewEntity;
 import com.example.thebeautysalon.entity.UserEntity;
+import com.example.thebeautysalon.enums.EnumStatus;
 import com.example.thebeautysalon.exception.BadRequestException;
 import com.example.thebeautysalon.exception.ResourceNotFoundException;
 import com.example.thebeautysalon.mapper.ReviewMapper;
@@ -16,6 +17,8 @@ import com.example.thebeautysalon.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -52,6 +55,12 @@ public class ReviewService {
         UserEntity user = userRepository.findById(requestDto.getUserId())
                 .orElseThrow(() -> new ResourceNotFoundException("User not found."));
 
+        if (booking.getEnumStatus() != EnumStatus.COMPLETED) {
+            throw new BadRequestException("You can only review a completed booking.");
+        }
+        if (reviewRepository.existsByBookingId(booking.getId())) {
+            throw new BadRequestException("A review already exists for this booking.");
+        }
         if (!booking.getUser().getId().equals(user.getId())) {
             throw new BadRequestException("This booking does not belong to the provided user.");
         }
@@ -66,6 +75,8 @@ public class ReviewService {
         newReview.setCreatedAt(LocalDateTime.now());
 
         reviewRepository.save(newReview);
+        updateMasterRating(master);
+
         return reviewMapper.toReviewResponseDto(newReview);
     }
 
@@ -81,6 +92,8 @@ public class ReviewService {
         review.setComment(requestDto.getComment());
 
         ReviewEntity updatedReview = reviewRepository.save(review);
+        updateMasterRating(review.getMaster());
+
         return reviewMapper.toReviewResponseDto(updatedReview);
     }
 
@@ -88,6 +101,24 @@ public class ReviewService {
         ReviewEntity review = reviewRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Review not found."));
 
+        MasterEntity master = review.getMaster();
         reviewRepository.delete(review);
+        updateMasterRating(master);
+    }
+
+    private void updateMasterRating(MasterEntity master) {
+        List<ReviewEntity> reviews = reviewRepository.findByMasterId(master.getId());
+        if (reviews.isEmpty()) {
+            master.setRating(BigDecimal.ZERO);
+        } else {
+            int sum = 0;
+            for (ReviewEntity r : reviews) {
+                sum += r.getRating();
+            }
+            BigDecimal average = BigDecimal.valueOf(sum)
+                    .divide(BigDecimal.valueOf(reviews.size()), 1, RoundingMode.HALF_UP);
+            master.setRating(average);
+        }
+        masterRepository.save(master);
     }
 }

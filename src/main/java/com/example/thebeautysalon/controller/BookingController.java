@@ -46,9 +46,15 @@ public class BookingController {
         return ResponseEntity.ok(ApiResponse.success(response, "Booking updated successfully"));
     }
 
+    @PatchMapping("/{id}/complete")
+    public ResponseEntity<ApiResponse<BookingResponseDto>> completeBooking(@PathVariable Long id) {
+        BookingResponseDto response = bookingService.completeBooking(id);
+        return ResponseEntity.ok(ApiResponse.success(response, "Booking completed successfully"));
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<Void>> deleteBooking(@PathVariable Long id) {
         bookingService.deleteById(id);
-        return ResponseEntity.ok(ApiResponse.success("Booking deleted successfully"));
+        return ResponseEntity.ok(ApiResponse.success("Booking cancelled successfully"));
     }
 }
