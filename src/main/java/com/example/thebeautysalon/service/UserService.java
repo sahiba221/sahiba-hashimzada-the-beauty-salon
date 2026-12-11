@@ -10,77 +10,94 @@ import com.example.thebeautysalon.exception.ResourceNotFoundException;
 import com.example.thebeautysalon.mapper.UserMapper;
 import com.example.thebeautysalon.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.util.List;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class UserService {
     private final UserRepository userRepository;
     private final UserMapper userMapper;
 
-    public List<UserResponseDto> findAllUsers(){
+    public List<UserResponseDto> findAllUsers() {
+        log.debug("Fetching all users");
         List<UserResponseDto> users = userRepository.findAll().stream()
                 .map(userMapper::toUserResponseDto).toList();
+        log.debug("Fetched {} users", users.size());
         return users;
     }
 
-    public UserResponseDto findById(Long id){
-        UserEntity user = userRepository.findById(id).orElseThrow(()-> new ResourceNotFoundException("User not found with id: " + id));
+    public UserResponseDto findById(Long id) {
+        log.debug("Fetching user with id: {}", id);
+        UserEntity user = userRepository.findById(id).orElseThrow(() -> {
+            log.warn("User not found with id: {}", id);
+            return new ResourceNotFoundException("User not found with id: " + id);
+        });
         return userMapper.toUserResponseDto(user);
     }
 
-    public UserResponseDto create(UserRequestDto userRequestDto){
-        UserEntity newUser = userMapper.toUserEntity(userRequestDto);
-        if(userRepository.existsByEmail(userRequestDto.getEmail())||
-                userRepository.existsByPhoneNumber(userRequestDto.getPhoneNumber())){
-            throw new BadRequestException("User with this email or phone number already exists");
+    public UserResponseDto create(UserRequestDto userRequestDto) {
+        log.info("Creating new user with email: {}", userRequestDto.getEmail());
+        if (userRepository.existsByEmail(userRequestDto.getEmail()) ||
+                userRepository.existsByPhoneNumber(userRequestDto.getPhoneNumber())) {
+            log.warn("Failed to create user. Email {} or phone number already exists", userRequestDto.getEmail());
+            throw new AlreadyExistsException("User with this email or phone number already exists");
         }
-//        newUser.setFullName(userRequestDto.getFullName());
-//        newUser.setEmail(userRequestDto.getEmail());
-//        newUser.setPassword(userRequestDto.getPassword());
-//        newUser.setPhoneNumber(userRequestDto.getPhoneNumber());
 
+        UserEntity newUser = userMapper.toUserEntity(userRequestDto);
         newUser.setEnumRole(EnumRole.ROLE_CLIENT);
         newUser.setBonusBalance(BigDecimal.ZERO);
         newUser.setIsActive(true);
         UserEntity savedUser = userRepository.save(newUser);
+        log.info("Successfully created user with id: {}", savedUser.getId());
         return userMapper.toUserResponseDto(savedUser);
     }
 
-    public UserResponseDto updateById(Long id, UserRequestDto userRequestDto){
-        UserEntity user = userRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + id));
+    public UserResponseDto updateById(Long id, UserRequestDto userRequestDto) {
+        log.info("Updating user with id: {}", id);
+        UserEntity user = userRepository.findById(id).orElseThrow(() -> {
+            log.warn("Failed to update. User not found with id: {}", id);
+            return new ResourceNotFoundException("User not found with id: " + id);
+        });
 
-        if(userRepository.existsByEmail(userRequestDto.getEmail()) && !user.getEmail().equalsIgnoreCase(userRequestDto.getEmail())){
+        if (!user.getEmail().equalsIgnoreCase(userRequestDto.getEmail())
+                && userRepository.existsByEmail(userRequestDto.getEmail())) {
+            log.warn("Failed to update user id: {}. Email already exists: {}", id, userRequestDto.getEmail());
             throw new AlreadyExistsException("Email already exists");
         }
 
-        if(userRepository.existsByPhoneNumber(userRequestDto.getPhoneNumber()) && !user.getPhoneNumber().equalsIgnoreCase(userRequestDto.getPhoneNumber())){
+        if (!user.getPhoneNumber().equalsIgnoreCase(userRequestDto.getPhoneNumber())
+                && userRepository.existsByPhoneNumber(userRequestDto.getPhoneNumber())) {
+            log.warn("Failed to update user id: {}. Phone number already exists", id);
             throw new AlreadyExistsException("Phone number already exists");
         }
 
         user.setPhoneNumber(userRequestDto.getPhoneNumber());
-//        user.setPassword(userRequestDto.getPassword());
         user.setEmail(userRequestDto.getEmail());
         user.setFullName(userRequestDto.getFullName());
         UserEntity updatedUser = userRepository.save(user);
+        log.info("Successfully updated user with id: {}", id);
         return userMapper.toUserResponseDto(updatedUser);
     }
 
-//    public void deleteById(Long id){
-//        UserEntity user = userRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + id));
-//        if(!user.getBookings().isEmpty() || !user.getReviews().isEmpty()){
-//            throw new BadRequestException("Cannot delete user with existing bookings or reviews");
-//        }
-//        userRepository.deleteById(id);
-//    }
+    public void deactivateUser(Long id) {
+        log.info("Deactivating user with id: {}", id);
+        UserEntity user = userRepository.findById(id).orElseThrow(() -> {
+            log.warn("Failed to deactivate. User not found with id: {}", id);
+            return new ResourceNotFoundException("User not found with id: " + id);
+        });
 
-    public void deactivateUser(Long id){
-        UserEntity user = userRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + id));
+        if (Boolean.FALSE.equals(user.getIsActive())) {
+            log.warn("Failed to deactivate. User with id: {} is already inactive", id);
+            throw new BadRequestException("User is already inactive.");
+        }
+
         user.setIsActive(false);
         userRepository.save(user);
+        log.info("Successfully deactivated user with id: {}", id);
     }
-
 }

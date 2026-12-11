@@ -12,5 +12,6 @@ public interface BookingMapper {
     @Mapping(source = "master.id", target = "masterId")
     @Mapping(source = "user.id", target = "userId")
     @Mapping(source = "beautyService.id", target = "beautyServiceId")
+    @Mapping(source = "enumStatus", target = "status")
     BookingResponseDto toBookingResponseDto(BookingEntity booking);
 }

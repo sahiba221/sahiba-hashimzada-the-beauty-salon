@@ -19,6 +19,8 @@ public class WorkScheduleEntity {
     @ManyToOne
     @JoinColumn(name = "master_id", nullable = false)
     private MasterEntity master;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private DayOfWeek dayOfWeek;
     private LocalTime startTime;
     private LocalTime endTime;
